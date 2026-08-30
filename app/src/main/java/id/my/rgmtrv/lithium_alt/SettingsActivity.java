@@ -10,7 +10,6 @@ import androidx.preference.Preference;
 import androidx.preference.SwitchPreferenceCompat;
 import id.my.rgmtrv.lithium_alt.backup.BackupsActivity;
 import id.my.rgmtrv.lithium_alt.library.LibraryFolderPreference;
-import id.my.rgmtrv.lithium_alt.library.LibraryFolderPreferenceDialog;
 import id.my.rgmtrv.lithium_alt.model.ProManager;
 import id.my.rgmtrv.lithium_alt.prefs.BasePreferenceFragment;
 import id.my.rgmtrv.lithium_alt.sync.SyncActivity;
@@ -119,24 +118,14 @@ public class SettingsActivity extends BaseActivity {
             return true;
         }
 
-        @Override // androidx.preference.PreferenceFragmentCompat, androidx.preference.PreferenceManager.OnDisplayPreferenceDialogListener
-        public void onDisplayPreferenceDialog(Preference preference) {
-            if (preference instanceof LibraryFolderPreference) {
-                if (getParentFragmentManager().findFragmentByTag(TAG_DIALOG) != null) {
-                    return;
-                }
-                LibraryFolderPreferenceDialog libraryFolderPreferenceDialogNewInstance = LibraryFolderPreferenceDialog.newInstance(preference.getKey());
-                libraryFolderPreferenceDialogNewInstance.setTargetFragment(this, 0);
-                libraryFolderPreferenceDialogNewInstance.show(getParentFragmentManager(), TAG_DIALOG);
-                return;
-            }
-            super.onDisplayPreferenceDialog(preference);
-        }
-
         @Override // androidx.fragment.app.Fragment
         public void onResume() {
             super.onResume();
             this.mSyncPref.setSummary(this.mSyncManager.isEnabled() ? R.string.pref_sync_on : R.string.pref_sync_off);
+            Preference folderPref = findPreference("library_folder");
+            if (folderPref instanceof LibraryFolderPreference) {
+                ((LibraryFolderPreference) folderPref).updateSummary();
+            }
         }
 
         private CharSequence[] getAppThemeEntries() {

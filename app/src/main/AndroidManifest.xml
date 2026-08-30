@@ -139,6 +139,10 @@
             android:name=".sync.SyncActivity"
             android:label="@string/pref_sync" />
 
+        <activity
+            android:name=".library.LibraryFoldersActivity"
+            android:label="@string/pref_library_folder_title" />
+
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.fileprovider"

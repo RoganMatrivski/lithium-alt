@@ -341,7 +341,10 @@ To resolve this, please open the book you're trying to export from and visit eac
     <string name="pref_library_folder_none">None</string>
     <string name="pref_library_folder_none_summary">Allow Lithium to add books from wherever it finds them.</string>
     <string name="pref_library_folder_save">Save</string>
-    <string name="pref_library_folder_title">Library folder</string>
+    <string name="pref_library_folder_title">Library folders</string>
+    <string name="pref_library_folder_add">Add folder</string>
+    <string name="pref_library_folder_remove_confirm">Remove folder "%1$s" from your library?</string>
+    <string name="pref_library_folders_summary">Manage folders and cloud/SD card directories scanned by Lithium</string>
     <string name="pref_licenses_title">Licenses &amp; attribution</string>
     <string name="pref_open_last_book_title">Open last book on launch</string>
     <string name="pref_privacy_title">Privacy policy</string>

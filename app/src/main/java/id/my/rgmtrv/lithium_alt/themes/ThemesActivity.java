@@ -1,7 +1,7 @@
 package id.my.rgmtrv.lithium_alt.themes;
 
-import android.app.Fragment;
-import android.app.FragmentManager;
+import androidx.fragment.app.Fragment;
+import androidx.fragment.app.FragmentManager;
 import android.content.Context;
 import android.content.DialogInterface;
 import android.graphics.drawable.Drawable;
@@ -146,7 +146,7 @@ public class ThemesActivity extends BaseActivity implements ThemeEditColorView.O
     }
 
     private void setupColorView(ThemeEditColorView themeEditColorView) {
-        FragmentManager fragmentManager = getFragmentManager();
+        FragmentManager fragmentManager = getSupportFragmentManager();
         String str = "color_" + themeEditColorView.getId();
         themeEditColorView.setFragmentManager(fragmentManager);
         themeEditColorView.setFragmentTag(str);

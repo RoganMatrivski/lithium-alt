@@ -32,7 +32,12 @@ public class LibraryManager {
     }
 
     public ScanResult scanBook(String str, int i, String str2, long j) {
-        ScanResult scanResultScanBookInternal = scanBookInternal(str, i, str2, j);
+        String folder = str.contains("/") ? str.substring(0, str.lastIndexOf("/")) : str;
+        return scanBook(str, folder, i, str2, j);
+    }
+
+    public ScanResult scanBook(String str, String folder, int i, String str2, long j) {
+        ScanResult scanResultScanBookInternal = scanBookInternal(str, folder, i, str2, j);
         if (scanResultScanBookInternal.exception != null && !(scanResultScanBookInternal.exception instanceof DatabaseError)) {
             reportScanFailed(str);
         } else {
@@ -41,7 +46,7 @@ public class LibraryManager {
         return scanResultScanBookInternal;
     }
 
-    private ScanResult scanBookInternal(String str, int i, String str2, long j) {
+    private ScanResult scanBookInternal(String str, String folder, int i, String str2, long j) {
         EPubPageMap ePubPageMapGenerate;
         try {
             Book bookCreate = Book.create(str);
@@ -49,7 +54,7 @@ public class LibraryManager {
             long jCurrentTimeMillis = System.currentTimeMillis();
             ContentValues contentValues = new ContentValues();
             contentValues.put("file_path", str);
-            contentValues.put("folder", str.substring(0, str.lastIndexOf("/")));
+            contentValues.put("folder", folder != null ? folder : (str.contains("/") ? str.substring(0, str.lastIndexOf("/")) : str));
             contentValues.put(BooksTable.COLUMN_TITLE, bookCreate.getTitle());
             contentValues.put(BooksTable.COLUMN_CREATOR, bookCreate.getCreator());
             if (coverBitmap != null) {

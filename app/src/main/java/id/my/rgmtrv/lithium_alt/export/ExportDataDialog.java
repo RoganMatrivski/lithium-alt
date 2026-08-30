@@ -4,7 +4,6 @@ import android.app.Dialog;
 import android.content.Context;
 import android.content.DialogInterface;
 import android.database.Cursor;
-import android.os.AsyncTask;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -71,7 +70,7 @@ public class ExportDataDialog extends DialogFragment implements DialogInterface.
         } else {
             htmlExportDataFormatter = new HtmlExportDataFormatter();
         }
-        new ExportDataTask(context, htmlExportDataFormatter, this.mBookId, this.mBookTitle, DatabaseProvider.getDatabase(context), this.mExportHighlightsCheck.isChecked(), this.mExportBookmarksCheck.isChecked()).executeOnExecutor(AsyncTask.THREAD_POOL_EXECUTOR, new Void[0]);
+        new ExportDataTask(context, htmlExportDataFormatter, this.mBookId, this.mBookTitle, DatabaseProvider.getDatabase(context), this.mExportHighlightsCheck.isChecked(), this.mExportBookmarksCheck.isChecked()).execute();
     }
 
     public static ExportDataDialog newInstance(long j) {

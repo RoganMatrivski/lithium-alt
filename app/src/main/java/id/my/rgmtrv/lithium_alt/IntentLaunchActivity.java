@@ -1,6 +1,5 @@
 package id.my.rgmtrv.lithium_alt;
 
-import android.app.ProgressDialog;
 import android.content.Context;
 import android.content.Intent;
 import android.database.Cursor;
@@ -9,12 +8,14 @@ import android.net.Uri;
 import android.os.Bundle;
 import android.util.Log;
 import android.widget.Toast;
+import androidx.appcompat.app.AlertDialog;
 import id.my.rgmtrv.lithium_alt.db.BooksTable;
 import id.my.rgmtrv.lithium_alt.db.DatabaseProvider;
 import id.my.rgmtrv.lithium_alt.library.LibraryManager;
 import id.my.rgmtrv.lithium_alt.sync.SyncManager;
 import id.my.rgmtrv.lithium_alt.sync.SyncRunner;
 import id.my.rgmtrv.lithium_alt.util.AsyncHelper;
+import id.my.rgmtrv.lithium_alt.util.DialogUtils;
 import id.my.rgmtrv.lithium_alt.util.Utils;
 import java.io.BufferedInputStream;
 import java.io.BufferedOutputStream;
@@ -70,9 +71,7 @@ public class IntentLaunchActivity extends BaseActivity {
     }
 
     private void scanAndStart(String str, Uri uri, String str2) {
-        final ProgressDialog progressDialog = new ProgressDialog(this);
-        progressDialog.setMessage(getString(R.string.intent_launch_scanning));
-        progressDialog.show();
+        final AlertDialog progressDialog = DialogUtils.showProgressDialog(this, R.string.intent_launch_scanning);
         this.mAsync.run(new AddToLibraryTask(this, str, uri, str2), new AsyncHelper.OnDone() { 
             @Override // id.my.rgmtrv.lithium_alt.util.AsyncHelper.OnDone
             public final void onTaskDone(Object obj) {
@@ -81,7 +80,7 @@ public class IntentLaunchActivity extends BaseActivity {
         });
     }
 
-    public  void lambda$scanAndStart$0$IntentLaunchActivity(ProgressDialog progressDialog, LibraryManager.ScanResult scanResult) {
+    public void lambda$scanAndStart$0$IntentLaunchActivity(AlertDialog progressDialog, LibraryManager.ScanResult scanResult) {
         try {
             progressDialog.dismiss();
         } catch (IllegalArgumentException unused) {

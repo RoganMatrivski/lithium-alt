@@ -2,16 +2,18 @@ package id.my.rgmtrv.lithium_alt.library;
 
 import android.content.ContentValues;
 import android.content.Context;
+import android.content.pm.PackageManager;
 import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
+import android.net.Uri;
 import android.os.Build;
 import android.os.Environment;
 import android.os.Handler;
 import android.os.Process;
+import android.provider.DocumentsContract;
 import android.provider.MediaStore;
 import android.util.Log;
 import androidx.core.content.ContextCompat;
-import androidx.core.os.EnvironmentCompat;
 import id.my.rgmtrv.lithium_alt.db.BooksTable;
 import id.my.rgmtrv.lithium_alt.db.DatabaseProvider;
 import id.my.rgmtrv.lithium_alt.exceptions.BookLoadException;
@@ -39,7 +41,6 @@ public class LibraryUpdate extends Thread {
     private long mGroupTime;
     private Handler mHandler;
     private LibraryManager mLibrary;
-    private File mLibraryFolder;
     private Listener mListener;
     private Result mResult;
     private Map<String, Boolean> mScanFailureRetryMap;
@@ -66,8 +67,8 @@ public class LibraryUpdate extends Thread {
     public void run() {
         Process.setThreadPriority(10);
         final Result resultRunUpdate = runUpdate();
-        this.mHandler.post(new Runnable() { 
-            @Override // java.lang.Runnable
+        this.mHandler.post(new Runnable() {
+            @Override
             public final void run() {
                 lambda$run$0$LibraryUpdate(resultRunUpdate);
             }
@@ -77,19 +78,18 @@ public class LibraryUpdate extends Thread {
         }
     }
 
-    public  void lambda$run$0$LibraryUpdate(Result result) {
+    public void lambda$run$0$LibraryUpdate(Result result) {
         this.mListener.onLibraryUpdateDone(result);
     }
 
     private Result runUpdate() {
-        String str;
-        if (Build.VERSION.SDK_INT >= 30 && !Environment.isExternalStorageLegacy()) {
-            if (!Environment.isExternalStorageManager()) {
+        List<LibraryFolder> configuredFolders = LibraryFolderRepository.getFolders(this.mContext);
+        if (configuredFolders.isEmpty()) {
+            if (Build.VERSION.SDK_INT < 30 && ContextCompat.checkSelfPermission(this.mContext, "android.permission.READ_EXTERNAL_STORAGE") != PackageManager.PERMISSION_GRANTED) {
                 return new Result();
             }
-        } else if (ContextCompat.checkSelfPermission(this.mContext, "android.permission.READ_EXTERNAL_STORAGE") == -1) {
-            return new Result();
         }
+
         SQLiteDatabase database = DatabaseProvider.getDatabase(this.mContext);
         long jCurrentTimeMillis = System.currentTimeMillis();
         this.mGroupTime = jCurrentTimeMillis;
@@ -100,40 +100,41 @@ public class LibraryUpdate extends Thread {
         Iterator<String> it = scanFailureRetryMap.keySet().iterator();
         while (it.hasNext()) {
             String next = it.next();
-            if (!new File(next).exists()) {
+            if (!exists(next)) {
                 it.remove();
                 this.mLibrary.clearScanFailure(next);
             }
         }
-        String libraryPath = getLibraryPath(database);
-        if (libraryPath != null) {
-            try {
-                this.mLibraryFolder = new File(libraryPath).getCanonicalFile();
-            } catch (IOException e) {
-                e.printStackTrace();
-                return new Result();
-            }
-        }
+
         this.mResult = new Result();
-        if (this.mUseMediaStore) {
-            addBooksFromStore("external", database);
-        }
-        if (!this.mUseMediaStore) {
-            File file = this.mLibraryFolder;
-            if (file != null) {
-                addBooksFromFolder(file, database);
-            } else {
+
+        if (!configuredFolders.isEmpty()) {
+            for (LibraryFolder folder : configuredFolders) {
+                if (this.mCancelled) break;
+                if (folder.isSaf()) {
+                    addBooksFromSafFolder(folder, database);
+                } else {
+                    File folderFile = new File(folder.getUriOrPath());
+                    if (folderFile.exists() && folderFile.isDirectory()) {
+                        addBooksFromFolder(folderFile, folder.getUriOrPath(), database);
+                    }
+                }
+            }
+        } else {
+            if (this.mUseMediaStore) {
+                addBooksFromStore("external", database);
+            }
+            if (!this.mUseMediaStore) {
                 String externalStorageState = Environment.getExternalStorageState();
                 if ("mounted".equals(externalStorageState) || "mounted_ro".equals(externalStorageState)) {
-                    addBooksFromFolder(Environment.getExternalStorageDirectory(), database);
+                    addBooksFromFolder(Environment.getExternalStorageDirectory(), Environment.getExternalStorageDirectory().getAbsolutePath(), database);
                 } else {
                     Log.d(TAG, "External storage is not available.");
                 }
             }
         }
-        int i = 0;
+
         String[] strArr = {"_id", "file_path", BooksTable.COLUMN_COVER, BooksTable.COLUMN_TITLE, BooksTable.COLUMN_HASH, "hidden", BooksTable.COLUMN_LIBRARY_VERSION};
-        String str2 = BooksTable.COLUMN_LIBRARY_VERSION;
         Cursor cursorQuery = database.query(BooksTable.TABLE_NAME, strArr, null, null, null, null, null);
         while (cursorQuery.moveToNext()) {
             if (this.mCancelled) {
@@ -141,38 +142,33 @@ public class LibraryUpdate extends Thread {
                 cursorQuery.close();
                 return new Result();
             }
-            long j = cursorQuery.getLong(i);
+            long j = cursorQuery.getLong(0);
             String string = cursorQuery.getString(1);
             int i2 = cursorQuery.getInt(6);
-            File file2 = new File(string);
-            String storageState = EnvironmentCompat.getStorageState(file2);
-            if ("mounted".equals(storageState) || "mounted_ro".equals(storageState)) {
-                if (!this.mForced || file2.exists()) {
-                    if (i2 < 3) {
-                        Log.d(TAG, "Upgrading book " + j + " from library version " + i2);
-                        upgradeIfNecessary(database, i2, cursorQuery);
-                        ContentValues contentValues = new ContentValues();
-                        str = str2;
-                        contentValues.put(str, (Integer) 3);
-                        database.update(BooksTable.TABLE_NAME, contentValues, "_id=?", new String[]{String.valueOf(j)});
-                    } else {
-                        str = str2;
-                    }
-                    str2 = str;
-                } else {
-                    Log.d(TAG, "Deleting " + j + " due to forced refresh and missing book. (Vol state: " + storageState + ")");
-                    database.delete(BooksTable.TABLE_NAME, "_id=?", new String[]{Long.toString(j)});
+            boolean bookExists = exists(string);
+            if (!this.mForced || bookExists) {
+                if (i2 < 3 && bookExists) {
+                    Log.d(TAG, "Upgrading book " + j + " from library version " + i2);
+                    upgradeIfNecessary(database, i2, cursorQuery);
+                    ContentValues contentValues = new ContentValues();
+                    contentValues.put(BooksTable.COLUMN_LIBRARY_VERSION, 3);
+                    database.update(BooksTable.TABLE_NAME, contentValues, "_id=?", new String[]{String.valueOf(j)});
                 }
-                i = 0;
+            } else {
+                Log.d(TAG, "Deleting " + j + " due to forced refresh and missing book: " + string);
+                database.delete(BooksTable.TABLE_NAME, "_id=?", new String[]{Long.toString(j)});
+                this.mResult.removedIds.add(j);
             }
         }
         cursorQuery.close();
+
         if ((this.mForced || this.mResult.successfulCount > 0) && SyncManager.getInstance(this.mContext).isEnabled()) {
             SyncRunner.softSync(this.mContext, database);
         }
+
         StringBuilder sb = new StringBuilder();
         sb.append("Library update from ");
-        sb.append(this.mUseMediaStore ? "media store" : "filesystem");
+        sb.append(!configuredFolders.isEmpty() ? "configured folders (" + configuredFolders.size() + ")" : (this.mUseMediaStore ? "media store" : "filesystem"));
         sb.append(" took ");
         sb.append(System.currentTimeMillis() - jCurrentTimeMillis);
         sb.append("ms, ");
@@ -182,16 +178,16 @@ public class LibraryUpdate extends Thread {
         return this.mResult;
     }
 
-    private String getLibraryPath(SQLiteDatabase sQLiteDatabase) {
-        Cursor cursorRawQuery = sQLiteDatabase.rawQuery("SELECT folder FROM library_folders", null);
-        try {
-            if (cursorRawQuery.moveToFirst()) {
-                return cursorRawQuery.getString(0);
+    private boolean exists(String str) {
+        if (str == null) return false;
+        if (str.startsWith("content://")) {
+            try (Cursor c = this.mContext.getContentResolver().query(Uri.parse(str), new String[]{DocumentsContract.Document.COLUMN_DOCUMENT_ID}, null, null, null)) {
+                return c != null && c.moveToFirst();
+            } catch (Exception e) {
+                return false;
             }
-            return null;
-        } finally {
-            cursorRawQuery.close();
         }
+        return new File(str).exists();
     }
 
     private void upgradeIfNecessary(SQLiteDatabase sQLiteDatabase, int i, Cursor cursor) {
@@ -256,13 +252,14 @@ public class LibraryUpdate extends Thread {
             String string = cursorQuery.getString(0);
             File file = new File(string);
             if (file.exists() && !file.isDirectory()) {
-                addBookIfMissing(string, sQLiteDatabase);
+                String folder = file.getParent();
+                addBookIfMissing(string, folder, sQLiteDatabase);
             }
         }
         cursorQuery.close();
     }
 
-    private void addBooksFromFolder(File file, SQLiteDatabase sQLiteDatabase) {
+    private void addBooksFromFolder(File file, String rootFolder, SQLiteDatabase sQLiteDatabase) {
         File[] fileArrListFiles = file.listFiles();
         if (fileArrListFiles == null) {
             return;
@@ -274,33 +271,36 @@ public class LibraryUpdate extends Thread {
             if (file2.canRead()) {
                 String absolutePath = file2.getAbsolutePath();
                 if (file2.isDirectory()) {
-                    addBooksFromFolder(file2, sQLiteDatabase);
+                    addBooksFromFolder(file2, rootFolder, sQLiteDatabase);
                 } else if (absolutePath.toLowerCase().endsWith(".epub")) {
-                    addBookIfMissing(absolutePath, sQLiteDatabase);
+                    addBookIfMissing(absolutePath, rootFolder, sQLiteDatabase);
                 }
             }
         }
     }
 
-    private void addBookIfMissing(String str, SQLiteDatabase sQLiteDatabase) {
+    private void addBooksFromSafFolder(final LibraryFolder folder, final SQLiteDatabase database) {
+        try {
+            Uri treeUri = Uri.parse(folder.getUriOrPath());
+            SafTreeScanner.scanTree(this.mContext, treeUri, new SafTreeScanner.DocumentCallback() {
+                @Override
+                public boolean onDocumentFound(SafTreeScanner.DocumentItem document) {
+                    if (LibraryUpdate.this.mCancelled) {
+                        return false;
+                    }
+                    addBookIfMissing(document.uri.toString(), folder.getUriOrPath(), database);
+                    return true;
+                }
+            });
+        } catch (Exception e) {
+            Log.e(TAG, "Failed scanning SAF folder: " + folder.getDisplayName(), e);
+        }
+    }
+
+    private void addBookIfMissing(String str, String folder, SQLiteDatabase sQLiteDatabase) {
         boolean z;
         if (hasFilePathBeenAdded(str, sQLiteDatabase)) {
             return;
-        }
-        if (this.mLibraryFolder != null) {
-            try {
-                String canonicalPath = new File(str).getCanonicalPath();
-                String absolutePath = this.mLibraryFolder.getAbsolutePath();
-                if (!absolutePath.endsWith(File.separator)) {
-                    absolutePath = absolutePath + File.separator;
-                }
-                if (!canonicalPath.startsWith(absolutePath)) {
-                    return;
-                }
-            } catch (IOException e) {
-                e.printStackTrace();
-                return;
-            }
         }
         if (!this.mScanFailureRetryMap.containsKey(str) || this.mForced) {
             z = false;
@@ -321,17 +321,20 @@ public class LibraryUpdate extends Thread {
             long j = cursorQuery.getLong(0);
             boolean z2 = cursorQuery.getInt(1) > 0;
             String string = cursorQuery.getString(2);
-            File file = new File(string);
-            if (z2 || !file.exists()) {
+            boolean exists = exists(string);
+            if (z2 || !exists) {
                 ContentValues contentValues = new ContentValues();
                 contentValues.put("file_path", str);
-                contentValues.put("folder", str.substring(0, str.lastIndexOf("/")));
+                contentValues.put("folder", folder != null ? folder : (str.contains("/") ? str.substring(0, str.lastIndexOf("/")) : str));
                 if (z2) {
-                    contentValues.put(BooksTable.COLUMN_COPIED, (Boolean) false);
+                    contentValues.put(BooksTable.COLUMN_COPIED, false);
                 }
                 sQLiteDatabase.update(BooksTable.TABLE_NAME, contentValues, "_id=?", new String[]{String.valueOf(j)});
-                if (z2 && !file.delete()) {
-                    Log.e(TAG, "Failed to delete copied book " + string);
+                if (z2 && !string.startsWith("content://")) {
+                    File file = new File(string);
+                    if (!file.delete()) {
+                        Log.e(TAG, "Failed to delete copied book " + string);
+                    }
                 }
                 cursorQuery.close();
                 return;
@@ -339,16 +342,16 @@ public class LibraryUpdate extends Thread {
         }
         cursorQuery.close();
         if (!z) {
-            this.mHandler.post(new Runnable() { 
-                @Override // java.lang.Runnable
+            this.mHandler.post(new Runnable() {
+                @Override
                 public final void run() {
                     lambda$addBookIfMissing$1$LibraryUpdate();
                 }
             });
         }
-        if (addBookFromFile(str, bookHash)) {
-            this.mHandler.post(new Runnable() { 
-                @Override // java.lang.Runnable
+        if (addBookFromFile(str, folder, bookHash)) {
+            this.mHandler.post(new Runnable() {
+                @Override
                 public final void run() {
                     lambda$addBookIfMissing$2$LibraryUpdate();
                 }
@@ -359,11 +362,11 @@ public class LibraryUpdate extends Thread {
         }
     }
 
-    public  void lambda$addBookIfMissing$1$LibraryUpdate() {
+    public void lambda$addBookIfMissing$1$LibraryUpdate() {
         this.mListener.onLibraryUpdateFoundBook();
     }
 
-    public  void lambda$addBookIfMissing$2$LibraryUpdate() {
+    public void lambda$addBookIfMissing$2$LibraryUpdate() {
         this.mListener.onLibraryUpdateAddedBook();
     }
 
@@ -377,25 +380,26 @@ public class LibraryUpdate extends Thread {
         return false;
     }
 
-    
-    
-    
-    
-    
-    
-    
+    private InputStream openStream(String str) throws IOException {
+        if (str.startsWith("content://")) {
+            return this.mContext.getContentResolver().openInputStream(Uri.parse(str));
+        }
+        return new FileInputStream(str);
+    }
+
     private String getBookHash(String str) {
-        try (InputStream in = new BufferedInputStream(new FileInputStream(str))) {
-            return Utils.md5Hex(in);
+        try (InputStream in = openStream(str)) {
+            if (in == null) return null;
+            return Utils.md5Hex(new BufferedInputStream(in));
         } catch (IOException e) {
             Log.e(TAG, "Failed to compute MD5 hash for: " + str, e);
             return null;
         }
     }
 
-    private boolean addBookFromFile(String str, String str2) {
+    private boolean addBookFromFile(String str, String folder, String str2) {
         try {
-            LibraryManager.ScanResult scanResultScanBook = this.mLibrary.scanBook(str, 0, str2, this.mGroupTime);
+            LibraryManager.ScanResult scanResultScanBook = this.mLibrary.scanBook(str, folder, 0, str2, this.mGroupTime);
             if (scanResultScanBook.exception == null) {
                 return true;
             }
@@ -428,8 +432,8 @@ public class LibraryUpdate extends Thread {
     public static class Result implements Serializable {
         public int failedCount;
         public int successfulCount;
-        public List<Long> removedIds = new ArrayList();
-        public List<FailedBook> failedBooks = new ArrayList();
+        public List<Long> removedIds = new ArrayList<>();
+        public List<FailedBook> failedBooks = new ArrayList<>();
 
         public String toString() {
             return this.successfulCount + " added, " + this.failedCount + " failed";

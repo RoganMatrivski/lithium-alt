@@ -3,7 +3,7 @@ package id.my.rgmtrv.lithium_alt.themes;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.os.Build;
-import android.preference.PreferenceManager;
+import androidx.preference.PreferenceManager;
 import androidx.appcompat.app.AppCompatDelegate;
 
 public class AppThemeManager {

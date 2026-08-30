@@ -2,11 +2,11 @@ package com.jaredrummler.android.colorpicker;
 
 import id.my.rgmtrv.lithium_alt.R;
 
-import android.app.Activity;
-import android.app.Dialog;
-import android.app.DialogFragment;
+import android.content.Context;
 import android.content.DialogInterface;
 import android.content.res.TypedArray;
+import androidx.fragment.app.DialogFragment;
+import androidx.fragment.app.FragmentActivity;
 import android.graphics.Color;
 import android.graphics.ColorFilter;
 import android.graphics.PorterDuff;
@@ -90,16 +90,16 @@ public class ColorPickerDialog extends DialogFragment implements View.OnTouchLis
     }
 
     
-    @Override // android.app.Fragment
-    public void onAttach(Activity activity) {
-        super.onAttach(activity);
-        if (this.colorPickerDialogListener == null && (activity instanceof ColorPickerDialogListener)) {
-            this.colorPickerDialogListener = (ColorPickerDialogListener) activity;
+    @Override
+    public void onAttach(Context context) {
+        super.onAttach(context);
+        if (this.colorPickerDialogListener == null && (context instanceof ColorPickerDialogListener)) {
+            this.colorPickerDialogListener = (ColorPickerDialogListener) context;
         }
     }
 
-    @Override // android.app.DialogFragment
-    public Dialog onCreateDialog(Bundle bundle) {
+    @Override
+    public android.app.Dialog onCreateDialog(Bundle bundle) {
         int i;
         this.dialogId = getArguments().getInt(ARG_ID);
         this.showAlphaSlider = getArguments().getBoolean(ARG_ALPHA);
@@ -736,8 +736,12 @@ public class ColorPickerDialog extends DialogFragment implements View.OnTouchLis
             return colorPickerDialog;
         }
 
-        public void show(Activity activity) {
-            create().show(activity.getFragmentManager(), "color-picker-dialog");
+        public void show(FragmentActivity activity) {
+            create().show(activity.getSupportFragmentManager(), "color-picker-dialog");
+        }
+
+        public void show(androidx.fragment.app.FragmentManager fragmentManager, String tag) {
+            create().show(fragmentManager, tag);
         }
     }
 }

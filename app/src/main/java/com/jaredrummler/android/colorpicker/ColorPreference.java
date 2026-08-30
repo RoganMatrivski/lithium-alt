@@ -2,14 +2,13 @@ package com.jaredrummler.android.colorpicker;
 
 import id.my.rgmtrv.lithium_alt.R;
 
-import android.app.Activity;
 import android.content.Context;
 import android.content.res.TypedArray;
-import android.preference.Preference;
 import android.util.AttributeSet;
-import android.view.View;
 import androidx.core.view.ViewCompat;
-
+import androidx.fragment.app.FragmentActivity;
+import androidx.preference.Preference;
+import androidx.preference.PreferenceViewHolder;
 
 public class ColorPreference extends Preference implements ColorPickerDialogListener {
     private static final int SIZE_LARGE = 1;
@@ -73,50 +72,51 @@ public class ColorPreference extends Preference implements ColorPickerDialogList
         typedArrayObtainStyledAttributes.recycle();
     }
 
-    @Override // android.preference.Preference
+    @Override
     protected void onClick() {
         super.onClick();
         OnShowDialogListener onShowDialogListener = this.onShowDialogListener;
         if (onShowDialogListener != null) {
             onShowDialogListener.onShowColorPickerDialog((String) getTitle(), this.color);
-        } else if (this.showDialog) {
+        } else if (this.showDialog && getContext() instanceof FragmentActivity) {
             ColorPickerDialog colorPickerDialogCreate = ColorPickerDialog.newBuilder().setDialogType(this.dialogType).setDialogTitle(this.dialogTitle).setColorShape(this.colorShape).setPresets(this.presets).setAllowPresets(this.allowPresets).setAllowCustom(this.allowCustom).setShowAlphaSlider(this.showAlphaSlider).setShowColorShades(this.showColorShades).setColor(this.color).create();
             colorPickerDialogCreate.setColorPickerDialogListener(this);
-            colorPickerDialogCreate.show(((Activity) getContext()).getFragmentManager(), getFragmentTag());
+            colorPickerDialogCreate.show(((FragmentActivity) getContext()).getSupportFragmentManager(), getFragmentTag());
         }
     }
 
-    @Override // android.preference.Preference
-    protected void onAttachedToActivity() {
-        ColorPickerDialog colorPickerDialog;
-        super.onAttachedToActivity();
-        if (!this.showDialog || (colorPickerDialog = (ColorPickerDialog) ((Activity) getContext()).getFragmentManager().findFragmentByTag(getFragmentTag())) == null) {
-            return;
+    @Override
+    public void onAttached() {
+        super.onAttached();
+        if (this.showDialog && getContext() instanceof FragmentActivity) {
+            ColorPickerDialog colorPickerDialog = (ColorPickerDialog) ((FragmentActivity) getContext()).getSupportFragmentManager().findFragmentByTag(getFragmentTag());
+            if (colorPickerDialog != null) {
+                colorPickerDialog.setColorPickerDialogListener(this);
+            }
         }
-        colorPickerDialog.setColorPickerDialogListener(this);
     }
 
-    @Override // android.preference.Preference
-    protected void onBindView(View view) {
-        super.onBindView(view);
-        ColorPanelView colorPanelView = (ColorPanelView) view.findViewById(R.id.cpv_preference_preview_color_panel);
+    @Override
+    public void onBindViewHolder(PreferenceViewHolder holder) {
+        super.onBindViewHolder(holder);
+        ColorPanelView colorPanelView = (ColorPanelView) holder.findViewById(R.id.cpv_preference_preview_color_panel);
         if (colorPanelView != null) {
             colorPanelView.setColor(this.color);
         }
     }
 
-    @Override // android.preference.Preference
-    protected void onSetInitialValue(boolean z, Object obj) {
-        if (z) {
+    @Override
+    protected void onSetInitialValue(Object defaultValue) {
+        if (defaultValue == null) {
             this.color = getPersistedInt(ViewCompat.MEASURED_STATE_MASK);
-            return;
+        } else {
+            int iIntValue = ((Integer) defaultValue).intValue();
+            this.color = iIntValue;
+            persistInt(iIntValue);
         }
-        int iIntValue = ((Integer) obj).intValue();
-        this.color = iIntValue;
-        persistInt(iIntValue);
     }
 
-    @Override // android.preference.Preference
+    @Override
     protected Object onGetDefaultValue(TypedArray typedArray, int i) {
         return Integer.valueOf(typedArray.getInteger(i, ViewCompat.MEASURED_STATE_MASK));
     }

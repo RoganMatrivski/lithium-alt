@@ -3,7 +3,8 @@ package id.my.rgmtrv.lithium_alt;
 import android.animation.Animator;
 import android.animation.AnimatorListenerAdapter;
 import android.animation.ObjectAnimator;
-import android.app.ProgressDialog;
+import androidx.appcompat.app.AlertDialog;
+import id.my.rgmtrv.lithium_alt.util.DialogUtils;
 import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
@@ -18,7 +19,7 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Environment;
-import android.preference.PreferenceManager;
+import androidx.preference.PreferenceManager;
 import android.util.Log;
 import android.view.MenuItem;
 import android.view.View;
@@ -245,9 +246,7 @@ public class BaseActivity extends AppCompatActivity {
     }
 
     public void startFeedback(final Runnable runnable) {
-        final ProgressDialog progressDialog = new ProgressDialog(this);
-        progressDialog.setMessage(getString(R.string.feedback_wait_dialog_message));
-        progressDialog.show();
+        final AlertDialog progressDialog = DialogUtils.showProgressDialog(this, R.string.feedback_wait_dialog_message);
         final View decorView = getWindow().getDecorView();
         decorView.setDrawingCacheEnabled(true);
         this.mAsync.run(new FeedbackTask(this, decorView.getDrawingCache()), new AsyncHelper.OnDone() { 
@@ -258,7 +257,7 @@ public class BaseActivity extends AppCompatActivity {
         });
     }
 
-    public  void lambda$startFeedback$0$BaseActivity(ProgressDialog progressDialog, View view, Runnable runnable, ArrayList arrayList) {
+    public void lambda$startFeedback$0$BaseActivity(AlertDialog progressDialog, View view, Runnable runnable, ArrayList arrayList) {
         progressDialog.dismiss();
         view.setDrawingCacheEnabled(false);
         Intent intent = new Intent("android.intent.action.SEND_MULTIPLE");

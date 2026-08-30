@@ -7,7 +7,7 @@ import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
 import android.graphics.Rect;
 import android.os.Handler;
-import android.preference.PreferenceManager;
+import androidx.preference.PreferenceManager;
 import id.my.rgmtrv.lithium_alt.db.AnnotationsTable;
 import id.my.rgmtrv.lithium_alt.db.SyncBaseColumns;
 import id.my.rgmtrv.lithium_alt.sync.SyncUtils;

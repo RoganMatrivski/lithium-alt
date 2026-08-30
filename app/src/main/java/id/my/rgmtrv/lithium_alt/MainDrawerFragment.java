@@ -6,9 +6,9 @@ import android.content.DialogInterface;
 import android.content.Intent;
 import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
-import android.os.AsyncTask;
+import id.my.rgmtrv.lithium_alt.util.AppExecutors;
 import android.os.Bundle;
-import android.preference.PreferenceManager;
+import androidx.preference.PreferenceManager;
 import android.text.Editable;
 import android.text.TextUtils;
 import android.text.TextWatcher;
@@ -236,28 +236,20 @@ public class MainDrawerFragment extends Fragment implements AdapterView.OnItemCl
     
     private void insertNewCategory(final String str, final OnNewCategoryAddedListener onNewCategoryAddedListener) {
         final Context applicationContext = requireContext().getApplicationContext();
-        new AsyncTask<Void, Void, Long>() { 
-            
-            @Override // android.os.AsyncTask
-            public Long doInBackground(Void... voidArr) {
-                ContentValues contentValues = new ContentValues();
-                contentValues.put("name", str);
-                contentValues.put("created_date", Long.valueOf(System.currentTimeMillis()));
-                contentValues.put(SyncBaseColumns._SYNC_ID, SyncUtils.newSyncId());
-                return Long.valueOf(MainDrawerFragment.this.mDatabase.insert(CategoriesTable.TABLE_NAME, null, contentValues));
-            }
-
-            
-            @Override // android.os.AsyncTask
-            public void onPostExecute(Long l) {
+        AppExecutors.getInstance().diskIO().execute(() -> {
+            ContentValues contentValues = new ContentValues();
+            contentValues.put("name", str);
+            contentValues.put("created_date", Long.valueOf(System.currentTimeMillis()));
+            contentValues.put(SyncBaseColumns._SYNC_ID, SyncUtils.newSyncId());
+            final long newId = MainDrawerFragment.this.mDatabase.insert(CategoriesTable.TABLE_NAME, null, contentValues);
+            AppExecutors.getInstance().mainThread().execute(() -> {
                 SyncUtils.notifyDataTouched(applicationContext);
                 MainDrawerFragment.this.refresh();
-                OnNewCategoryAddedListener onNewCategoryAddedListener2 = onNewCategoryAddedListener;
-                if (onNewCategoryAddedListener2 != null) {
-                    onNewCategoryAddedListener2.onNewCategoryAdded(l.longValue());
+                if (onNewCategoryAddedListener != null) {
+                    onNewCategoryAddedListener.onNewCategoryAdded(newId);
                 }
-            }
-        }.execute(new Void[0]);
+            });
+        });
     }
 
     private class CategoriesAdapter extends CursorAdapter {
@@ -327,9 +319,24 @@ public class MainDrawerFragment extends Fragment implements AdapterView.OnItemCl
         @Override // android.widget.CursorAdapter
         public void bindView(View view, Context context, Cursor cursor) {
             String string = cursor.getString(1);
-            String strSubstring = string.substring(string.lastIndexOf("/") + 1);
+            String displayName;
+            if (string != null && string.startsWith("content://")) {
+                try {
+                    android.net.Uri treeUri = android.net.Uri.parse(string);
+                    String docId = android.provider.DocumentsContract.getTreeDocumentId(treeUri);
+                    int colon = docId.indexOf(':');
+                    displayName = colon >= 0 ? docId.substring(colon + 1) : docId;
+                } catch (Exception e) {
+                    displayName = string;
+                }
+            } else if (string != null) {
+                int lastSlash = string.lastIndexOf("/");
+                displayName = lastSlash >= 0 ? string.substring(lastSlash + 1) : string;
+            } else {
+                displayName = "";
+            }
             BooksFragment booksFragment = MainDrawerFragment.this.mFragment instanceof BooksFragment ? (BooksFragment) MainDrawerFragment.this.mFragment : null;
-            DrawerAdapterHelper.bindView(context, view, R.drawable.ic_drawer_folder, strSubstring, booksFragment != null && booksFragment.getFilter() == 2 && string.equals(booksFragment.getArguments().getString("folder")));
+            DrawerAdapterHelper.bindView(context, view, R.drawable.ic_drawer_folder, displayName, booksFragment != null && booksFragment.getFilter() == 2 && string != null && string.equals(booksFragment.getArguments().getString("folder")));
         }
 
         public String getFolderAtIndex(int i) {

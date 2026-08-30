@@ -1,26 +1,26 @@
 package id.my.rgmtrv.lithium_alt.export;
 
-import android.app.AlertDialog;
 import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
 import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
 import android.net.Uri;
-import android.os.AsyncTask;
 import android.util.Log;
+import androidx.appcompat.app.AlertDialog;
 import androidx.core.content.FileProvider;
 import id.my.rgmtrv.lithium_alt.App;
 import id.my.rgmtrv.lithium_alt.R;
 import id.my.rgmtrv.lithium_alt.db.AnnotationsTable;
 import id.my.rgmtrv.lithium_alt.db.BookmarksTable;
+import id.my.rgmtrv.lithium_alt.util.AppExecutors;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.OutputStreamWriter;
 import java.lang.ref.WeakReference;
 
-public class ExportDataTask extends AsyncTask<Void, Void, ExportDataTask.Result> {
+public class ExportDataTask {
     public static final int RES_ERR_ANNOTATIONS_NEED_UPGRADE = 1;
     public static final int RES_ERR_OTHER = 2;
     public static final int RES_OK = 0;
@@ -45,20 +45,14 @@ public class ExportDataTask extends AsyncTask<Void, Void, ExportDataTask.Result>
         this.mBookmarks = z2;
     }
 
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    @Override // android.os.AsyncTask
-    public Result doInBackground(Void... voidArr) {
+    public void execute() {
+        AppExecutors.getInstance().diskIO().execute(() -> {
+            Result result = doInBackground();
+            AppExecutors.getInstance().mainThread().execute(() -> onPostExecute(result));
+        });
+    }
+
+    public Result doInBackground() {
         Cursor cursor = null;
         Cursor cursorQuery2 = null;
         SQLiteDatabase sQLiteDatabase = this.mDb;
@@ -100,8 +94,6 @@ public class ExportDataTask extends AsyncTask<Void, Void, ExportDataTask.Result>
         }
     }
 
-    
-    @Override // android.os.AsyncTask
     public void onPostExecute(Result result) {
         Context context = this.mContextToLaunch.get();
         if (context == null) {

@@ -12,9 +12,9 @@ import android.database.Cursor;
 import android.database.DatabaseUtils;
 import android.database.sqlite.SQLiteDatabase;
 import android.media.MediaScannerConnection;
-import android.os.AsyncTask;
+import id.my.rgmtrv.lithium_alt.util.AppExecutors;
 import android.os.Bundle;
-import android.preference.PreferenceManager;
+import androidx.preference.PreferenceManager;
 import android.text.Editable;
 import android.text.TextUtils;
 import android.text.TextWatcher;
@@ -481,25 +481,21 @@ public class BooksFragment extends Fragment implements BooksAdapter.OnItemClickL
             };
             final AlertDialog.Builder view = new AlertDialog.Builder(this.mContext).setNegativeButton(R.string.book_delete_dialog_cancel, onClickListener).setPositiveButton(R.string.book_delete_dialog_ok, onClickListener).setView(viewInflate);
             if (list.size() == 1) {
-                new AsyncTask<Void, Void, String>() { 
-                    
-                    @Override // android.os.AsyncTask
-                    public String doInBackground(Void... voidArr) {
-                        Cursor cursorQuery = BooksFragment.this.mDatabase.query(BooksTable.TABLE_NAME, new String[]{BooksTable.COLUMN_TITLE}, "_id=?", new String[]{String.valueOf(list.get(0))}, null, null, null, null);
-                        String string = cursorQuery.moveToFirst() ? cursorQuery.getString(0) : null;
+                AppExecutors.getInstance().diskIO().execute(() -> {
+                    Cursor cursorQuery = BooksFragment.this.mDatabase.query(BooksTable.TABLE_NAME, new String[]{BooksTable.COLUMN_TITLE}, "_id=?", new String[]{String.valueOf(list.get(0))}, null, null, null, null);
+                    String string = null;
+                    if (cursorQuery != null) {
+                        string = cursorQuery.moveToFirst() ? cursorQuery.getString(0) : null;
                         cursorQuery.close();
-                        return string;
                     }
-
-                    
-                    @Override // android.os.AsyncTask
-                    public void onPostExecute(String str) {
+                    final String title = string;
+                    AppExecutors.getInstance().mainThread().execute(() -> {
                         if (BooksFragment.this.isAdded()) {
-                            view.setTitle(BooksFragment.this.getString(R.string.book_delete_dialog_title_one, str));
+                            view.setTitle(BooksFragment.this.getString(R.string.book_delete_dialog_title_one, title));
                             view.show();
                         }
-                    }
-                }.execute(new Void[0]);
+                    });
+                });
             } else {
                 view.setTitle(getResources().getQuantityString(R.plurals.book_delete_dialog_title_multi, list.size(), Integer.valueOf(list.size())));
                 view.show();
@@ -555,48 +551,23 @@ public class BooksFragment extends Fragment implements BooksAdapter.OnItemClickL
     }
 
     
-    class AnonymousClass3 extends AsyncTask<Void, Void, Cursor> {
-        final  List val$ids;
-        final  ActionMode val$mode;
-
-        AnonymousClass3(List list, ActionMode actionMode) {
-            this.val$ids = list;
-            this.val$mode = actionMode;
-        }
-
-        
-        @Override // android.os.AsyncTask
-        public Cursor doInBackground(Void... voidArr) {
-            return BooksFragment.this.mDatabase.query(CategoriesTable.TABLE_NAME, new String[]{"_id", "name"}, null, null, null, null, null);
-        }
-
-        
-        @Override // android.os.AsyncTask
-        public void onPostExecute(Cursor cursor) {
-            if (BooksFragment.this.isAdded()) {
-                final AlertDialog alertDialogCreate = new AlertDialog.Builder(BooksFragment.this.mContext).setTitle(R.string.book_add_to_category_dialog_title).setSingleChoiceItems(new CategoryListAdapter(BooksFragment.this.requireContext(), cursor), -1, (DialogInterface.OnClickListener) null).setNegativeButton(R.string.book_add_to_category_dialog_cancel, (DialogInterface.OnClickListener) null).create();
-                ListView listView = alertDialogCreate.getListView();
-                final List list = this.val$ids;
-                final ActionMode actionMode = this.val$mode;
-                listView.setOnItemClickListener(new AdapterView.OnItemClickListener() { 
-                    @Override // android.widget.AdapterView.OnItemClickListener
-                    public final void onItemClick(AdapterView adapterView, View view, int i, long j) {
-                        lambda$onPostExecute$0$BooksFragment$3(alertDialogCreate, list, actionMode, adapterView, view, i, j);
-                    }
-                });
-                alertDialogCreate.show();
-            }
-        }
-
-        public  void lambda$onPostExecute$0$BooksFragment$3(AlertDialog alertDialog, List list, ActionMode actionMode, AdapterView adapterView, View view, int i, long j) {
-            alertDialog.dismiss();
-            BooksFragment.this.lambda$addToCategory$3$BooksFragment(list, j, true, actionMode);
-        }
-    }
-
-    
-    public void showAddToCategoryDialog(List<Long> list, ActionMode actionMode) {
-        new AnonymousClass3(list, actionMode).execute(new Void[0]);
+    public void showAddToCategoryDialog(final List<Long> list, final ActionMode actionMode) {
+        AppExecutors.getInstance().diskIO().execute(() -> {
+            final Cursor cursor = BooksFragment.this.mDatabase.query(CategoriesTable.TABLE_NAME, new String[]{"_id", "name"}, null, null, null, null, null);
+            AppExecutors.getInstance().mainThread().execute(() -> {
+                if (BooksFragment.this.isAdded()) {
+                    final AlertDialog alertDialogCreate = new AlertDialog.Builder(BooksFragment.this.mContext).setTitle(R.string.book_add_to_category_dialog_title).setSingleChoiceItems(new CategoryListAdapter(BooksFragment.this.requireContext(), cursor), -1, (DialogInterface.OnClickListener) null).setNegativeButton(R.string.book_add_to_category_dialog_cancel, (DialogInterface.OnClickListener) null).create();
+                    ListView listView = alertDialogCreate.getListView();
+                    listView.setOnItemClickListener((adapterView, view, i, j) -> {
+                        alertDialogCreate.dismiss();
+                        BooksFragment.this.lambda$addToCategory$3$BooksFragment(list, j, true, actionMode);
+                    });
+                    alertDialogCreate.show();
+                } else if (cursor != null) {
+                    cursor.close();
+                }
+            });
+        });
     }
 
     
@@ -715,26 +686,23 @@ public class BooksFragment extends Fragment implements BooksAdapter.OnItemClickL
 
     
     private void renameCategory(final long j, final String str) {
-        new AsyncTask<Void, Void, Void>() { 
-            
-            @Override // android.os.AsyncTask
-            public Void doInBackground(Void... voidArr) {
-                ContentValues contentValues = new ContentValues();
-                contentValues.put("name", str);
-                contentValues.put("modified_date", Long.valueOf(System.currentTimeMillis()));
-                BooksFragment.this.mDatabase.update(CategoriesTable.TABLE_NAME, contentValues, "_id=?", new String[]{String.valueOf(j)});
-                return null;
-            }
-
-            
-            @Override // android.os.AsyncTask
-            public void onPostExecute(Void r3) {
-                BooksFragment.this.loadCategory(j);
-                BooksFragment.this.updateTitle();
-                ((MainActivity) BooksFragment.this.getActivity()).refreshDrawer();
-                SyncUtils.notifyDataTouched(BooksFragment.this.requireContext());
-            }
-        }.execute(new Void[0]);
+        AppExecutors.getInstance().diskIO().execute(() -> {
+            ContentValues contentValues = new ContentValues();
+            contentValues.put("name", str);
+            contentValues.put("modified_date", Long.valueOf(System.currentTimeMillis()));
+            BooksFragment.this.mDatabase.update(CategoriesTable.TABLE_NAME, contentValues, "_id=?", new String[]{String.valueOf(j)});
+            AppExecutors.getInstance().mainThread().execute(() -> {
+                if (BooksFragment.this.isAdded()) {
+                    BooksFragment.this.loadCategory(j);
+                    BooksFragment.this.updateTitle();
+                    MainActivity mainActivity = (MainActivity) BooksFragment.this.getActivity();
+                    if (mainActivity != null) {
+                        mainActivity.refreshDrawer();
+                    }
+                    SyncUtils.notifyDataTouched(BooksFragment.this.requireContext());
+                }
+            });
+        });
     }
 
     private void showDeleteCategoryDialog() {
@@ -753,25 +721,19 @@ public class BooksFragment extends Fragment implements BooksAdapter.OnItemClickL
 
     
     private void deleteCategory(final long j) {
-        new AsyncTask<Void, Void, Void>() { 
-            
-            @Override // android.os.AsyncTask
-            public Void doInBackground(Void... voidArr) {
-                SyncUtils.deleteAndMark(BooksFragment.this.mDatabase, CategoriesTable.TABLE_NAME, "_id=?", new String[]{String.valueOf(j)});
-                return null;
-            }
-
-            
-            @Override // android.os.AsyncTask
-            public void onPostExecute(Void r1) {
+        AppExecutors.getInstance().diskIO().execute(() -> {
+            SyncUtils.deleteAndMark(BooksFragment.this.mDatabase, CategoriesTable.TABLE_NAME, "_id=?", new String[]{String.valueOf(j)});
+            AppExecutors.getInstance().mainThread().execute(() -> {
                 if (BooksFragment.this.isAdded()) {
                     MainActivity mainActivity = (MainActivity) BooksFragment.this.getActivity();
-                    mainActivity.onFragmentInvalid();
-                    mainActivity.onFragmentInvalidatedDrawer();
+                    if (mainActivity != null) {
+                        mainActivity.onFragmentInvalid();
+                        mainActivity.onFragmentInvalidatedDrawer();
+                    }
                     SyncUtils.notifyDataTouched(BooksFragment.this.requireContext());
                 }
-            }
-        }.execute(new Void[0]);
+            });
+        });
     }
 
     

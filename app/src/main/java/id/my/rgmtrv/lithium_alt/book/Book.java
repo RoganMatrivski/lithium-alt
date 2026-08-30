@@ -37,14 +37,14 @@ public abstract class Book {
     protected abstract void load(String str) throws BookLoadException;
 
     public static Book create(String str) throws BookLoadException {
-        String lowerCase = str.substring(str.lastIndexOf(".") + 1).toLowerCase();
-        lowerCase.hashCode();
-        if (lowerCase.equals("epub")) {
+        if (str.startsWith("content://") || str.toLowerCase().endsWith(".epub")) {
             EPubBook ePubBook = new EPubBook();
             ePubBook.load(str);
             return ePubBook;
         }
-        throw new UnsupportedBookException(lowerCase + " is unsupported.");
+        int lastDot = str.lastIndexOf(".");
+        String ext = lastDot >= 0 ? str.substring(lastDot + 1).toLowerCase() : "";
+        throw new UnsupportedBookException(ext + " is unsupported.");
     }
 
     protected Bitmap scaleToThumbnail(Context context, Bitmap bitmap) {

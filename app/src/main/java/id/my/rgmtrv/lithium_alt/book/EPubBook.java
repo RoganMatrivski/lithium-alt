@@ -76,7 +76,7 @@ public class EPubBook extends Book {
             }
         } catch (ZipException e2) {
             String message = e2.getMessage();
-            if (Build.VERSION.SDK_INT == 24 && message != null && message.contains("too short") && !new File(str).exists()) {
+            if (Build.VERSION.SDK_INT == 24 && message != null && message.contains("too short") && !str.startsWith("content://") && !new File(str).exists()) {
                 throw new BookNotFoundException();
             }
             throw new MalformedBookException(e2);
