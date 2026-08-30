@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout android:orientation="vertical" android:layout_width="match_parent" android:layout_height="wrap_content"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <TextView android:textColor="?android:textColorPrimary" android:id="@android:id/summary" android:paddingLeft="?android:listPreferredItemPaddingLeft" android:paddingTop="16.0dp" android:paddingRight="?android:listPreferredItemPaddingRight" android:paddingBottom="16.0dp" android:layout_width="match_parent" android:layout_height="wrap_content" android:drawableLeft="@drawable/ic_pro_required" android:drawablePadding="32.0dp" android:drawableStart="@drawable/ic_pro_required" android:paddingStart="?android:listPreferredItemPaddingLeft" android:paddingEnd="?android:listPreferredItemPaddingRight" />
+</LinearLayout>

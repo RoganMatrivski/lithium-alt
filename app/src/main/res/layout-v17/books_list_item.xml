@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.cardview.widget.CardView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_margin="5.0dp" android:foreground="?android:selectableItemBackground" app:cardCornerRadius="4.0dp"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <LinearLayout android:orientation="horizontal" android:layout_width="match_parent" android:layout_height="match_parent">
+        <FrameLayout android:id="@id/cover_container" android:layout_width="48.0dp" android:layout_height="match_parent">
+            <ImageView android:id="@id/cover" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitCenter" android:contentDescription="@null" />
+            <ImageView android:layout_gravity="center" android:id="@id/noCover" android:visibility="gone" android:layout_width="match_parent" android:layout_height="64.0dp" android:src="@drawable/book_no_cover" android:scaleType="fitCenter" android:contentDescription="@null" app:tint="@color/book_item_no_cover_tint" />
+        </FrameLayout>
+        <LinearLayout android:orientation="vertical" android:id="@id/footer" android:padding="14.0dp" android:layout_width="match_parent" android:layout_height="wrap_content">
+            <TextView android:textSize="16.0sp" android:textColor="?android:textColorPrimary" android:ellipsize="end" android:id="@id/title" android:layout_width="match_parent" android:layout_height="wrap_content" android:fontFamily="sans-serif" />
+            <TextView android:textSize="14.0sp" android:textColor="?android:textColorSecondary" android:ellipsize="end" android:id="@id/creator" android:layout_width="match_parent" android:layout_height="wrap_content" android:maxLines="1" android:fontFamily="sans-serif" />
+        </LinearLayout>
+    </LinearLayout>
+    <FrameLayout android:id="@id/selected_scrim" android:background="@color/book_item_selected_scrim_color" android:visibility="gone" android:layout_width="match_parent" android:layout_height="match_parent" />
+    <ImageView android:layout_gravity="start|center" android:id="@id/selected_check" android:visibility="gone" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginLeft="8.0dp" android:src="@drawable/ic_item_selected_check" android:contentDescription="@string/checked_desc" android:layout_marginStart="8.0dp" app:tint="@color/book_item_selected_check_color" />
+</androidx.cardview.widget.CardView>

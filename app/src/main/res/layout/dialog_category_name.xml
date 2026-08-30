@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout android:paddingLeft="24.0dp" android:paddingTop="20.0dp" android:paddingRight="24.0dp" android:paddingBottom="16.0dp" android:layout_width="match_parent" android:layout_height="wrap_content"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <com.google.android.material.textfield.TextInputLayout android:layout_width="match_parent" android:layout_height="wrap_content" app:hintAnimationEnabled="false">
+        <com.google.android.material.textfield.TextInputEditText android:id="@id/name" android:layout_width="match_parent" android:layout_height="wrap_content" android:minWidth="240.0dp" android:hint="@string/new_category_dialog_name_hint" android:inputType="textCapSentences|textAutoCorrect" android:imeOptions="actionGo">
+            <requestFocus />
+        </com.google.android.material.textfield.TextInputEditText>
+    </com.google.android.material.textfield.TextInputLayout>
+</LinearLayout>

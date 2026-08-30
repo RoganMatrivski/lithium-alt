@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout android:orientation="vertical" android:layout_width="match_parent" android:layout_height="match_parent"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <FrameLayout android:id="@id/tabs_container" android:background="@color/reader_drawer_tabs_background" android:layout_width="match_parent" android:layout_height="wrap_content">
+        <com.google.android.material.tabs.TabLayout android:id="@id/tabs" android:background="@android:color/transparent" android:layout_width="match_parent" android:layout_height="?actionBarSize" app:tabGravity="fill" />
+    </FrameLayout>
+    <id.my.rgmtrv.lithium_alt.widget.LockedViewPager android:id="@id/pager" android:layout_width="match_parent" android:layout_height="match_parent" />
+</LinearLayout>

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout android:layout_width="match_parent" android:layout_height="match_parent"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <TextView android:textSize="16.0sp" android:textColor="?android:textColorSecondary" android:layout_gravity="center|top" android:id="@id/search_empty_text" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="64.0dp" android:text="@string/no_books_search" android:drawableTop="@drawable/ic_empty_search" android:drawablePadding="4.0dp" android:fontFamily="sans-serif-medium" app:drawableTint="?android:textColorPrimary" />
+    <ScrollView android:layout_gravity="center_vertical" android:id="@id/empty_container" android:layout_width="match_parent" android:layout_height="wrap_content" />
+    <LinearLayout android:orientation="vertical" android:layout_width="match_parent" android:layout_height="match_parent">
+        <FrameLayout android:id="@id/new_category_banner" android:background="?colorSurface" android:visibility="gone" android:layout_width="match_parent" android:layout_height="wrap_content">
+            <LinearLayout android:gravity="center_vertical" android:orientation="horizontal" android:paddingLeft="16.0dp" android:paddingTop="8.0dp" android:paddingBottom="8.0dp" android:layout_width="match_parent" android:layout_height="wrap_content" android:paddingStart="16.0dp">
+                <TextView android:textSize="18.0sp" android:textColor="?android:textColorPrimary" android:id="@id/new_category_banner_title" android:layout_width="0.0dp" android:layout_height="wrap_content" android:text="@string/new_category_banner_title" android:layout_weight="1.0" android:fontFamily="sans-serif-medium" />
+                <Button android:id="@id/new_category_banner_done" android:paddingLeft="16.0dp" android:paddingRight="16.0dp" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginRight="8.0dp" android:minWidth="0.0dp" android:text="@string/new_category_banner_done" android:layout_marginEnd="8.0dp" style="@style/Widget.MaterialComponents.Button.TextButton" />
+            </LinearLayout>
+        </FrameLayout>
+        <id.my.rgmtrv.lithium_alt.widget.AutoFitRecyclerView android:scrollbarStyle="outsideOverlay" android:id="@id/books" android:padding="5.0dp" android:scrollbars="vertical" android:clipToPadding="false" android:layout_width="match_parent" android:layout_height="match_parent" />
+    </LinearLayout>
+</FrameLayout>

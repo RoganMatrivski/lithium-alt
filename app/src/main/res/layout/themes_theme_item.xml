@@ -1,0 +1,3 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TextView android:textSize="14.0sp" android:textColor="@color/theme_text_color_selector" android:gravity="center_horizontal" android:id="@id/compound" android:background="?selectableItemBackgroundBorderless" android:clickable="true" android:layout_width="54.0dp" android:layout_height="wrap_content" android:layout_margin="8.0dp" android:scaleType="center" android:drawableTop="@drawable/themes_theme_circle" android:drawablePadding="4.0dp" android:contentDescription="@null" android:fontFamily="sans-serif-condensed"
+  xmlns:android="http://schemas.android.com/apk/res/android" />

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <id.my.rgmtrv.lithium_alt.sync.ProRequiredPreference android:key="sync_pro_required" />
+    <SwitchPreferenceCompat android:persistent="false" android:title="@string/pref_sync_enabled_title" android:key="sync_enabled" />
+    <Preference android:persistent="false" android:title="@string/pref_sync_account_title" android:key="account" />
+    <id.my.rgmtrv.lithium_alt.sync.SyncNowPreference android:persistent="false" android:title="@string/pref_sync_sync_now_title" android:key="sync_now" />
+    <PreferenceCategory android:title="@string/pref_sync_devices_title" android:key="devices" />
+    <id.my.rgmtrv.lithium_alt.prefs.InfoPreference android:key="sync_summary" android:summary="@string/pref_sync_summary" />
+</PreferenceScreen>

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout android:background="@drawable/annotation_color_ripple" android:layout_width="40.0dp" android:layout_height="40.0dp"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <ImageView android:id="@id/image" android:background="@drawable/annotation_color_background" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="center" />
+</FrameLayout>

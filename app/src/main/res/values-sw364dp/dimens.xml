@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="bookshelf_cover_height">212.0dp</dimen>
+    <dimen name="bookshelf_cover_width">160.0dp</dimen>
+    <dimen name="contents_drawer_width">300.0dp</dimen>
+    <dimen name="drawer_width">280.0dp</dimen>
+</resources>

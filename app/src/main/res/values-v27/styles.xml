@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.Lithium" parent="@style/Theme.Lithium.Base">
+        <item name="android:alertDialogTheme">@style/AlertDialog.Lithium</item>
+        <item name="android:navigationBarColor">@color/navigation_bar_color</item>
+        <item name="android:overlapAnchor">true</item>
+        <item name="android:windowLightNavigationBar">@bool/navigation_bar_light</item>
+        <item name="android:navigationBarDividerColor">@color/divider</item>
+    </style>
+</resources>

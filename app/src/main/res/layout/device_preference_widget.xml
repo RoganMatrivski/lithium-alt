@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout android:layout_width="wrap_content" android:layout_height="wrap_content"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <ImageButton android:orientation="vertical" android:id="@id/remove_device" android:background="@drawable/action_ripple_20dp" android:padding="8.0dp" android:layout_width="wrap_content" android:layout_height="wrap_content" android:src="@drawable/ic_device_remove" android:contentDescription="@string/pref_sync_devices_remove" app:tint="?colorControlNormal" />
+    <ProgressBar android:id="@id/progress" android:visibility="gone" android:layout_width="24.0dp" android:layout_height="24.0dp" android:layout_margin="8.0dp" />
+</FrameLayout>

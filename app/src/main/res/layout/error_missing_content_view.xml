@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout android:orientation="vertical" android:id="@id/container" android:background="#fff" android:padding="32.0dp" android:layout_width="match_parent" android:layout_height="match_parent"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <ImageView android:layout_width="wrap_content" android:layout_height="wrap_content" android:src="@drawable/ic_error_large" android:contentDescription="@null" />
+    <TextView android:textSize="24.0sp" android:textColor="@color/black_high" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="16.0dp" android:text="@string/error_content_missing_title" android:fontFamily="sans-serif-medium" />
+    <TextView android:textSize="16.0sp" android:textColor="@color/black_medium" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="10.0dp" android:text="@string/error_content_missing_message" android:lineSpacingMultiplier="1.2" />
+    <TextView android:textSize="18.0sp" android:textColor="@color/black_high" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="30.0dp" android:text="@string/error_content_details_title" />
+    <LinearLayout android:orientation="horizontal" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="10.0dp">
+        <TextView android:textSize="16.0sp" android:textColor="@color/black_medium" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/error_content_details_url" android:layout_weight="1.0" />
+        <TextView android:textSize="16.0sp" android:textColor="@color/black_medium" android:id="@id/url" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+    </LinearLayout>
+</LinearLayout>

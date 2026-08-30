@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.drawerlayout.widget.DrawerLayout android:id="@id/drawer_layout" android:layout_width="match_parent" android:layout_height="match_parent"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <FrameLayout android:layout_width="match_parent" android:layout_height="match_parent">
+        <id.my.rgmtrv.lithium_alt.widget.SystemBarsFrame android:id="@id/content_frame" android:layout_width="match_parent" android:layout_height="match_parent" app:systemBarsColor="#ff000000">
+            <id.my.rgmtrv.lithium_alt.widget.DisplayCutoutFrameLayout android:id="@id/book_container" android:layout_width="match_parent" android:layout_height="match_parent" />
+            <View android:id="@id/overlay" android:background="#00000000" android:layout_width="match_parent" android:layout_height="match_parent" />
+            <ProgressBar android:layout_gravity="center" android:id="@id/loading" android:visibility="gone" android:layout_width="wrap_content" android:layout_height="wrap_content" android:indeterminate="true" />
+        </id.my.rgmtrv.lithium_alt.widget.SystemBarsFrame>
+        <id.my.rgmtrv.lithium_alt.widget.SystemBarsFrame android:id="@id/toolbar_container" android:fitsSystemWindows="true" android:layout_width="match_parent" android:layout_height="match_parent">
+            <androidx.appcompat.widget.Toolbar android:theme="@style/ThemeOverlay.AppCompat.Dark.ActionBar" android:layout_gravity="top" android:id="@id/toolbar" android:background="?colorPrimary" android:layout_width="match_parent" android:layout_height="?actionBarSize" app:popupTheme="?actionBarPopupTheme" />
+            <LinearLayout android:gravity="center_vertical" android:layout_gravity="bottom" android:orientation="vertical" android:id="@id/navBar" android:background="@color/app_primary" android:clickable="true" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="50.0dp" android:soundEffectsEnabled="false">
+                <LinearLayout android:gravity="center" android:orientation="horizontal" android:paddingLeft="16.0dp" android:paddingTop="16.0dp" android:paddingRight="16.0dp" android:layout_width="match_parent" android:layout_height="wrap_content">
+                    <TextView android:textSize="16.0sp" android:textColor="#fff" android:ellipsize="end" android:id="@id/chapterName" android:layout_width="0.0dp" android:layout_height="wrap_content" android:maxLines="1" android:layout_weight="1.0" />
+                    <LinearLayout android:gravity="center" android:orientation="horizontal" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginLeft="10.0dp" android:layout_marginStart="10.0dp">
+                        <TextView android:textSize="12.0sp" android:textColor="#5fff" android:id="@id/paperPageNumber" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+                        <TextView android:textSize="16.0sp" android:textColor="#fff" android:id="@id/pageNumber" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginLeft="8.0dp" android:layout_marginStart="8.0dp" />
+                    </LinearLayout>
+                </LinearLayout>
+                <SeekBar android:theme="@style/SeekBarAppTheme" android:id="@id/pageSeek" android:paddingLeft="16.0dp" android:paddingTop="@dimen/nav_seek_bar_padding_top" android:paddingRight="16.0dp" android:paddingBottom="@dimen/nav_seek_bar_padding_bottom" android:layout_width="match_parent" android:layout_height="wrap_content" />
+            </LinearLayout>
+        </id.my.rgmtrv.lithium_alt.widget.SystemBarsFrame>
+        <id.my.rgmtrv.lithium_alt.widget.SystemBarsFrame android:id="@id/search_ui" android:fitsSystemWindows="true" android:layout_width="match_parent" android:layout_height="match_parent" app:systemBarsColor="@color/search_status_bar_color">
+            <LinearLayout android:orientation="vertical" android:background="@color/reader_search_bg_color" android:layout_width="match_parent" android:layout_height="match_parent">
+                <id.my.rgmtrv.lithium_alt.widget.SearchBarView android:theme="@style/ThemeOverlay.Lithium.DayNight.ActionBar" android:id="@id/search_bar" android:background="@color/search_toolbar_color" android:layout_width="match_parent" android:layout_height="?actionBarSize" app:hint="@string/reader_search_hint" />
+                <FrameLayout android:layout_width="match_parent" android:layout_height="match_parent">
+                    <androidx.recyclerview.widget.RecyclerView android:scrollbarStyle="outsideOverlay" android:id="@id/search_results" android:padding="4.0dp" android:scrollbars="vertical" android:clipToPadding="false" android:layout_width="match_parent" android:layout_height="match_parent" />
+                    <ListView android:scrollbarStyle="outsideOverlay" android:id="@id/recent_searches" android:background="?colorSurface" android:paddingTop="8.0dp" android:paddingBottom="8.0dp" android:visibility="gone" android:clipToPadding="false" android:layout_width="match_parent" android:layout_height="match_parent" android:divider="@null" />
+                </FrameLayout>
+            </LinearLayout>
+        </id.my.rgmtrv.lithium_alt.widget.SystemBarsFrame>
+        <id.my.rgmtrv.lithium_alt.widget.SystemBarsFrame android:id="@id/content_high_frame" android:layout_width="match_parent" android:layout_height="match_parent">
+            <id.my.rgmtrv.lithium_alt.widget.DisplayCutoutFrameLayout android:id="@id/content_high_cutout_frame" android:layout_width="match_parent" android:layout_height="match_parent">
+                <ImageView android:id="@id/showcasedImage" android:visibility="gone" android:layout_width="wrap_content" android:layout_height="wrap_content" android:contentDescription="@null" />
+                <RelativeLayout android:id="@id/selection_toolbar_layout" android:padding="@dimen/selection_toolbar_screen_margin" android:clipToPadding="false" android:layout_width="match_parent" android:layout_height="match_parent" />
+                <RelativeLayout android:id="@id/popup_layout" android:layout_width="match_parent" android:layout_height="match_parent">
+                    <FrameLayout android:orientation="vertical" android:id="@id/footNotePopup" android:padding="8.0dp" android:clipToPadding="false" android:layout_width="550.0dp" android:layout_height="wrap_content">
+                        <androidx.cardview.widget.CardView android:id="@id/footNoteCard" android:clickable="true" android:layout_width="match_parent" android:layout_height="wrap_content" android:soundEffectsEnabled="false" app:cardCornerRadius="4.0dp">
+                            <ScrollView android:layout_width="match_parent" android:layout_height="wrap_content">
+                                <LinearLayout android:orientation="vertical" android:layout_width="match_parent" android:layout_height="wrap_content">
+                                    <TextView android:textSize="30.0sp" android:textColor="@color/black_high" android:id="@id/footNoteTitle" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginLeft="18.0dp" android:layout_marginTop="18.0dp" android:layout_marginRight="18.0dp" />
+                                    <LinearLayout android:orientation="horizontal" android:id="@id/footNoteWebViewContainer" android:layout_width="match_parent" android:layout_height="wrap_content" />
+                                </LinearLayout>
+                            </ScrollView>
+                        </androidx.cardview.widget.CardView>
+                    </FrameLayout>
+                </RelativeLayout>
+            </id.my.rgmtrv.lithium_alt.widget.DisplayCutoutFrameLayout>
+        </id.my.rgmtrv.lithium_alt.widget.SystemBarsFrame>
+        <androidx.cardview.widget.CardView android:layout_gravity="end" android:orientation="vertical" android:id="@id/displaySettingsDropView" android:clickable="true" android:layout_width="280.0dp" android:layout_height="wrap_content" android:layout_margin="8.0dp" app:cardCornerRadius="4.0dp" />
+    </FrameLayout>
+    <id.my.rgmtrv.lithium_alt.widget.ScrimInsetsFrameLayout android:layout_gravity="end" android:id="@id/drawer_scrim" android:background="@color/drawer_background_color" android:fitsSystemWindows="true" android:clickable="true" android:layout_width="wrap_content" android:layout_height="match_parent" app:insetForegroundColor="@color/drawer_scrim_color">
+        <fragment android:name="id.my.rgmtrv.lithium_alt.ReaderDrawerFragment" android:id="@id/drawer" android:layout_width="@dimen/contents_drawer_width" android:layout_height="match_parent" />
+    </id.my.rgmtrv.lithium_alt.widget.ScrimInsetsFrameLayout>
+</androidx.drawerlayout.widget.DrawerLayout>
