@@ -63,6 +63,9 @@ dependencies {
     implementation(libs.androidx.viewpager)
     implementation(libs.androidx.drawerlayout)
 
+    implementation(libs.photoview)
+    implementation(libs.colorpicker)
+
     implementation(libs.glide)
     implementation(libs.jsoup)
     implementation(libs.commons.codec)
