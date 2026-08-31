@@ -26,8 +26,12 @@ palette = "1.0.0"
 interpolator = "1.0.0"
 viewpager = "1.0.0"
 drawerlayout = "1.2.0"
+kotlin = "2.1.0"
+kotlinxCoroutines = "1.9.0"
 
 [libraries]
+kotlinx-coroutines-core = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-core", version.ref = "kotlinxCoroutines" }
+kotlinx-coroutines-android = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-android", version.ref = "kotlinxCoroutines" }
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
 androidx-palette = { group = "androidx.palette", name = "palette", version.ref = "palette" }
 androidx-interpolator = { group = "androidx.interpolator", name = "interpolator", version.ref = "interpolator" }
@@ -59,3 +63,4 @@ google-http-client-gson = { group = "com.google.http-client", name = "google-htt
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
 android-library = { id = "com.android.library", version.ref = "agp" }
+kotlin-android = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
