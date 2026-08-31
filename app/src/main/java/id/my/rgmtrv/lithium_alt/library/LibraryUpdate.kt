@@ -17,9 +17,12 @@ import androidx.core.content.ContextCompat
 import id.my.rgmtrv.lithium_alt.db.BooksTable
 import id.my.rgmtrv.lithium_alt.db.DatabaseProvider
 import id.my.rgmtrv.lithium_alt.exceptions.BookLoadException
+import id.my.rgmtrv.lithium_alt.storage.RemoteBookItem
+import id.my.rgmtrv.lithium_alt.storage.StorageProviderFactory
 import id.my.rgmtrv.lithium_alt.sync.SyncManager
 import id.my.rgmtrv.lithium_alt.sync.SyncRunner
 import id.my.rgmtrv.lithium_alt.util.Utils
+import kotlinx.coroutines.runBlocking
 import java.io.BufferedInputStream
 import java.io.File
 import java.io.FileInputStream
@@ -88,7 +91,9 @@ class LibraryUpdate private constructor(
         if (configuredFolders.isNotEmpty()) {
             for (folder in configuredFolders) {
                 if (mCancelled) break
-                if (folder.isSaf) {
+                if (folder.isCloud) {
+                    addBooksFromCloudFolder(folder, database)
+                } else if (folder.isSaf) {
                     addBooksFromSafFolder(folder, database)
                 } else {
                     val folderFile = File(folder.uriOrPath)
@@ -165,6 +170,14 @@ class LibraryUpdate private constructor(
                 )?.use { it.moveToFirst() } ?: false
             } catch (e: Exception) {
                 false
+            }
+        }
+        if (str.startsWith("s3://") || str.startsWith("webdav://")) {
+            return try {
+                val provider = StorageProviderFactory.getProvider(mContext, str)
+                runBlocking { provider.exists(str) }
+            } catch (e: Exception) {
+                true
             }
         }
         return File(str).exists()
@@ -285,7 +298,20 @@ class LibraryUpdate private constructor(
         }
     }
 
-    private fun addBookIfMissing(str: String, folder: String?, sQLiteDatabase: SQLiteDatabase) {
+    private fun addBooksFromCloudFolder(folder: LibraryFolder, database: SQLiteDatabase) {
+        try {
+            val provider = StorageProviderFactory.getProvider(mContext, folder.uriOrPath)
+            val items: List<RemoteBookItem> = runBlocking { provider.listBooks(folder.uriOrPath) }
+            for (item in items) {
+                if (mCancelled) break
+                addBookIfMissing(item.uriOrPath, folder.uriOrPath, database, item.eTagOrHash)
+            }
+        } catch (e: Exception) {
+            Log.e(TAG, "Failed scanning Cloud folder: " + folder.displayName, e)
+        }
+    }
+
+    private fun addBookIfMissing(str: String, folder: String?, sQLiteDatabase: SQLiteDatabase, precomputedHash: String? = null) {
         val isRetry: Boolean
         if (hasFilePathBeenAdded(str, sQLiteDatabase)) {
             return
@@ -299,7 +325,7 @@ class LibraryUpdate private constructor(
             Log.d(TAG, "Silently retrying $str.")
             isRetry = true
         }
-        val bookHash = getBookHash(str)
+        val bookHash = precomputedHash ?: getBookHash(str)
         if (bookHash == null) {
             Log.e(TAG, "Hash failed for path: $str")
             return
@@ -325,7 +351,7 @@ class LibraryUpdate private constructor(
                         }
                     }
                     sQLiteDatabase.update(BooksTable.TABLE_NAME, contentValues, "_id=?", arrayOf(j.toString()))
-                    if (isCopied && !string.startsWith("content://")) {
+                    if (isCopied && !string.startsWith("content://") && !string.startsWith("s3://") && !string.startsWith("webdav://")) {
                         val file = File(string)
                         if (!file.delete()) {
                             Log.e(TAG, "Failed to delete copied book $string")
@@ -361,6 +387,10 @@ class LibraryUpdate private constructor(
 
     @Throws(IOException::class)
     private fun openStream(str: String): InputStream? {
+        if (str.startsWith("s3://") || str.startsWith("webdav://")) {
+            val provider = StorageProviderFactory.getProvider(mContext, str)
+            return runBlocking { provider.openInputStream(str) }
+        }
         if (str.startsWith("content://")) {
             return mContext.contentResolver.openInputStream(Uri.parse(str))
         }
@@ -368,6 +398,15 @@ class LibraryUpdate private constructor(
     }
 
     private fun getBookHash(str: String): String? {
+        if (str.startsWith("s3://") || str.startsWith("webdav://")) {
+            return try {
+                val provider = StorageProviderFactory.getProvider(mContext, str)
+                runBlocking { provider.getBookHash(str) }
+            } catch (e: Exception) {
+                Log.e(TAG, "Failed to get cloud book hash for: $str", e)
+                null
+            }
+        }
         return try {
             openStream(str)?.use { inStream ->
                 Utils.md5Hex(BufferedInputStream(inStream))

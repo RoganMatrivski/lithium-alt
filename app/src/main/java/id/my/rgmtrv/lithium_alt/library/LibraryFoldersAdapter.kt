@@ -36,6 +36,11 @@ class LibraryFoldersAdapter(
         val folder = this.mFolders[position]
         holder.folderName.text = folder.displayName
         holder.folderPath.text = folder.uriOrPath
+        if (folder.isCloud) {
+            holder.folderIcon.setImageResource(R.drawable.ic_cloud_24dp)
+        } else {
+            holder.folderIcon.setImageResource(R.drawable.ic_folder_24dp)
+        }
         holder.btnDelete.setOnClickListener {
             mDeleteListener?.onFolderDeleteClick(folder)
         }

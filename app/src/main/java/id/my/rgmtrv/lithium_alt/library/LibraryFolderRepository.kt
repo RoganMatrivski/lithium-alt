@@ -7,6 +7,7 @@ import android.net.Uri
 import android.util.Log
 import id.my.rgmtrv.lithium_alt.db.DatabaseProvider
 import id.my.rgmtrv.lithium_alt.db.LibraryFoldersTable
+import id.my.rgmtrv.lithium_alt.storage.CloudStorageConfig
 
 object LibraryFolderRepository {
     private const val TAG = "LibraryFolderRepo"
@@ -100,6 +101,32 @@ object LibraryFolderRepository {
         }
         val id = db.insert(LibraryFoldersTable.TABLE_NAME, null, cv)
         return LibraryFolder.fromDatabase(id, cleanPath, context)
+    }
+
+    @JvmStatic
+    fun addCloudFolder(context: Context, config: CloudStorageConfig): LibraryFolder? {
+        val uriString = config.rootUri
+        val db = DatabaseProvider.getDatabase(context)
+
+        db.query(
+            LibraryFoldersTable.TABLE_NAME,
+            arrayOf("_id"),
+            "folder=?",
+            arrayOf(uriString),
+            null,
+            null,
+            null
+        ).use { cursor ->
+            if (cursor.moveToFirst()) {
+                return LibraryFolder.fromDatabase(cursor.getLong(0), uriString, context)
+            }
+        }
+
+        val cv = ContentValues().apply {
+            put(LibraryFoldersTable.COLUMN_FOLDER, uriString)
+        }
+        val id = db.insert(LibraryFoldersTable.TABLE_NAME, null, cv)
+        return LibraryFolder.fromDatabase(id, uriString, context)
     }
 
     @JvmStatic

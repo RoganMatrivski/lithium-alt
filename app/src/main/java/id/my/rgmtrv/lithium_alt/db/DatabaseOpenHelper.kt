@@ -33,6 +33,7 @@ class DatabaseOpenHelper @JvmOverloads constructor(
         sQLiteDatabase.execSQL(SQL_CREATE_TABLE_SYNC_DELETIONS)
         sQLiteDatabase.execSQL(SQL_CREATE_INDEX_SYNC_DELETIONS_SYNC_ID)
         sQLiteDatabase.execSQL(SQL_CREATE_TABLE_LIBRARY_FOLDERS)
+        sQLiteDatabase.execSQL(SQL_CREATE_TABLE_CLOUD_STORAGE_CONFIGS)
         ThemeManager.createBuiltinThemes(sQLiteDatabase, false)
         addSyncIdIndex(sQLiteDatabase, AnnotationsTable.TABLE_NAME)
         addSyncIdIndex(sQLiteDatabase, BookmarksTable.TABLE_NAME)
@@ -254,11 +255,14 @@ class DatabaseOpenHelper @JvmOverloads constructor(
         if (oldVersion < 34) {
             sQLiteDatabase.execSQL(SQL_CREATE_TABLE_LIBRARY_FOLDERS)
         }
+        if (oldVersion < 35) {
+            sQLiteDatabase.execSQL(SQL_CREATE_TABLE_CLOUD_STORAGE_CONFIGS)
+        }
     }
 
     companion object {
         private const val DATABASE_NAME = "lithium.db"
-        const val DATABASE_VERSION = 34
+        const val DATABASE_VERSION = 35
         private const val SQL_CREATE_INDEX_BOOK_CATEGORY_LINKS_BOOK_ID = "CREATE INDEX index_catlinks_book_id ON book_category_links (book_id);"
         private const val SQL_CREATE_INDEX_BOOK_CATEGORY_LINKS_CATEGORY_ID = "CREATE INDEX index_catlinks_category_id ON book_category_links (category_id);"
         private const val SQL_CREATE_INDEX_HIGHLIGHTS_BOOK_ID = "CREATE INDEX index_anno_book_id ON highlights (book_id);"
@@ -268,6 +272,7 @@ class DatabaseOpenHelper @JvmOverloads constructor(
         private const val SQL_CREATE_TABLE_BOOKS = "CREATE TABLE books (_id integer primary key,file_path text,folder text,title text,creator text,cover text,current_position text,current_position_timestamp integer default 0,cover_bg integer default -2,hidden integer default 0,added_date integer,group_added_date integer,last_open_date integer default 0,hash text default null,copied integer default 0,library_version integer default 3);"
         private const val SQL_CREATE_TABLE_BOOK_CATEGORY_LINKS = "CREATE TABLE book_category_links (_id integer primary key,_sync_id text,book_id integer,category_id integer);"
         private const val SQL_CREATE_TABLE_CATEGORIES = "CREATE TABLE categories (_id integer primary key,_sync_id text,name text,created_date integer,modified_date integer);"
+        private const val SQL_CREATE_TABLE_CLOUD_STORAGE_CONFIGS = "CREATE TABLE cloud_storage_configs (_id integer primary key,name text,type text,endpoint text,region text,bucket text,prefix text,access_key text,secret_key text,path_style integer default 0,created_date integer,last_sync_date integer default 0);"
         private const val SQL_CREATE_TABLE_EPUB_PAGE_MAP = "CREATE TABLE epub_page_map (_id integer primary key,book_id integer,spine_file text,page_start integer,page_count integer);"
         private const val SQL_CREATE_TABLE_HIGHLIGHTS = "CREATE TABLE highlights (_id integer primary key,_sync_id text,book_id integer,url text,range text,type integer,type_timestamp integer,selected_text text,section_title text,color integer,color_timestamp integer,note text default null,note_timestamp integer,created_date integer,edited_date integer default 0);"
         private const val SQL_CREATE_TABLE_LIBRARY_FOLDERS = "CREATE TABLE library_folders (_id integer primary key,folder text);"

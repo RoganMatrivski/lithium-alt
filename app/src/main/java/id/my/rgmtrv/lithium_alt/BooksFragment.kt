@@ -29,7 +29,9 @@ import android.widget.Button
 import android.widget.CheckBox
 import android.widget.EditText
 import android.widget.ListView
+import android.widget.ProgressBar
 import android.widget.TextView
+import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.view.ActionMode
@@ -41,12 +43,14 @@ import androidx.preference.PreferenceManager
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.google.android.material.snackbar.Snackbar
+import kotlinx.coroutines.launch
 import id.my.rgmtrv.lithium_alt.db.BookCategoryLinksTable
 import id.my.rgmtrv.lithium_alt.db.BooksTable
 import id.my.rgmtrv.lithium_alt.db.CategoriesTable
 import id.my.rgmtrv.lithium_alt.db.DatabaseProvider
 import id.my.rgmtrv.lithium_alt.db.SyncBaseColumns
 import id.my.rgmtrv.lithium_alt.export.ExportDataDialog
+import id.my.rgmtrv.lithium_alt.storage.CloudBookCacheManager
 import id.my.rgmtrv.lithium_alt.sync.SyncUtils
 import id.my.rgmtrv.lithium_alt.util.ActionModeMultiCallback
 import id.my.rgmtrv.lithium_alt.util.AppExecutors
@@ -448,7 +452,87 @@ class BooksFragment : Fragment(), BooksAdapter.OnItemClickListener, View.OnClick
             (activity as? MainActivity)?.onFragmentSubmitSearch()
         }
         val context = this.mContext ?: return
-        context.startActivity(Intent(context, ReaderActivity::class.java).putExtra("book_id", id))
+
+        AppExecutors.getInstance().diskIO().execute {
+            val db = DatabaseProvider.getDatabase(context)
+            var filePath: String? = null
+            var hash: String? = null
+            var title: String = ""
+            val cursor = db.query(
+                BooksTable.TABLE_NAME,
+                arrayOf("file_path", BooksTable.COLUMN_HASH, BooksTable.COLUMN_TITLE),
+                "_id=?",
+                arrayOf(id.toString()),
+                null, null, null
+            )
+            cursor.use {
+                if (it.moveToFirst()) {
+                    filePath = it.getString(0)
+                    hash = it.getString(1)
+                    title = it.getString(2) ?: ""
+                }
+            }
+
+            val isCloud = filePath?.startsWith("s3://") == true || filePath?.startsWith("webdav://") == true
+            if (isCloud && hash != null && !CloudBookCacheManager.isCached(context, hash!!)) {
+                AppExecutors.getInstance().mainThread().execute {
+                    showDownloadDialogAndOpen(id, title, filePath!!, hash!!)
+                }
+            } else {
+                AppExecutors.getInstance().mainThread().execute {
+                    context.startActivity(Intent(context, ReaderActivity::class.java).putExtra("book_id", id))
+                }
+            }
+        }
+    }
+
+    private fun showDownloadDialogAndOpen(bookId: Long, title: String, filePath: String, hash: String) {
+        val context = this.mContext ?: return
+        val dialogView = LayoutInflater.from(context).inflate(R.layout.dialog_cloud_book_download, null)
+        val textTitle = dialogView.findViewById<TextView>(R.id.text_download_title)
+        val progressBar = dialogView.findViewById<ProgressBar>(R.id.progress_download)
+        val textStatus = dialogView.findViewById<TextView>(R.id.text_download_status)
+
+        textTitle.text = if (title.isNotEmpty()) "Downloading \"$title\"..." else "Downloading book..."
+
+        val dialog = AlertDialog.Builder(context)
+            .setView(dialogView)
+            .setCancelable(false)
+            .setNegativeButton(android.R.string.cancel, null)
+            .create()
+
+        dialog.show()
+
+        val job = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.IO).launch {
+            try {
+                CloudBookCacheManager.ensureCached(
+                    context, filePath, hash
+                ) { bytesRead: Long, totalBytes: Long ->
+                    if (totalBytes > 0L) {
+                        val progress = ((bytesRead * 100L) / totalBytes).toInt()
+                        AppExecutors.getInstance().mainThread().execute {
+                            progressBar.isIndeterminate = false
+                            progressBar.progress = progress
+                            textStatus.text = "${bytesRead / 1024} KB / ${totalBytes / 1024} KB ($progress%)"
+                        }
+                    }
+                }
+                AppExecutors.getInstance().mainThread().execute {
+                    dialog.dismiss()
+                    context.startActivity(Intent(context, ReaderActivity::class.java).putExtra("book_id", bookId))
+                }
+            } catch (e: Exception) {
+                AppExecutors.getInstance().mainThread().execute {
+                    dialog.dismiss()
+                    Toast.makeText(context, "Failed to download book: ${e.message}", Toast.LENGTH_LONG).show()
+                }
+            }
+        }
+
+        dialog.getButton(DialogInterface.BUTTON_NEGATIVE).setOnClickListener {
+            job.cancel()
+            dialog.dismiss()
+        }
     }
 
     fun showDeleteBooksDialog(list: List<Long>) {

@@ -63,7 +63,7 @@ abstract class Book {
         @JvmStatic
         @Throws(BookLoadException::class)
         fun create(pathOrUri: String): Book {
-            if (pathOrUri.startsWith("content://") || pathOrUri.lowercase().endsWith(".epub")) {
+            if (pathOrUri.startsWith("content://") || pathOrUri.startsWith("s3://") || pathOrUri.startsWith("webdav://") || pathOrUri.lowercase().endsWith(".epub")) {
                 val book = EPubBook()
                 book.load(pathOrUri)
                 return book

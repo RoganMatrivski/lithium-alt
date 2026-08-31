@@ -73,6 +73,7 @@ dependencies {
     implementation(libs.commons.codec)
     implementation(libs.jackson.core)
     implementation(libs.gson)
+    implementation(libs.okhttp)
     implementation(libs.protobuf.lite)
 
     implementation(libs.play.services.auth)
